@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Unheard</title>
+    <link rel="stylesheet" href="styles.css?v=6" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="control-pane" aria-label="추천 설정">
+        <div class="brand-row">
+          <div class="app-mark" aria-hidden="true"></div>
+          <div>
+            <p class="eyebrow">Apple Music discovery</p>
+            <h1>Unheard</h1>
+          </div>
+        </div>
+
+        <label class="upload-zone" for="playlistFile">
+          <input id="playlistFile" type="file" accept=".txt,.csv,text/plain" />
+          <span class="upload-title">플레이리스트 업로드</span>
+          <span id="playlistStatus" class="upload-meta">Apple Music txt, CSV, 곡명 - 아티스트</span>
+        </label>
+
+        <label class="field">
+          <span>오늘의 분위기</span>
+          <input id="emotionInput" type="text" placeholder="예: 비 오는 밤, 차분함, 산책" autocomplete="off" />
+        </label>
+
+        <button id="recommendButton" class="primary-button" type="button" disabled>8곡 추천</button>
+
+        <div class="taste-panel">
+          <p class="panel-label">Taste</p>
+          <div id="summary" class="taste-summary">파일을 올리면 취향 분포가 표시됩니다.</div>
+        </div>
+      </section>
+
+      <section class="results-pane" aria-label="추천 결과">
+        <div class="results-header">
+          <div>
+            <p class="eyebrow">Never played, likely yours</p>
+            <h2>오늘의 8곡</h2>
+          </div>
+        </div>
+
+        <div id="emptyState" class="empty-state">
+          <div class="disc" aria-hidden="true"></div>
+          <p>플레이리스트를 올리면 추천이 시작됩니다.</p>
+        </div>
+
+        <div id="results" class="results-grid" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <script src="app.js?v=6"></script>
+  </body>
+</html>
