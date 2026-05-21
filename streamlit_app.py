@@ -36,14 +36,102 @@ CSS = """
 .song-title,.artist,.meta{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.song-title{font-weight:850}.artist{color:#333338;font-weight:700}.meta,.reason{color:#6f6f78;font-size:.82rem;line-height:1.35}.reason{min-height:2.2rem}
 .links{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:auto}.links a{display:inline-flex;justify-content:center;align-items:center;min-height:2.25rem;padding:0 .5rem;border-radius:8px;text-decoration:none;font-size:.76rem;font-weight:850;line-height:1.15;text-align:center;white-space:nowrap}.app-link{background:#fa2d48;color:white!important}.web-link{background:rgba(23,23,26,.06);color:#27272c!important}
 .empty{display:grid;place-items:center;min-height:45vh;color:#6f6f78;text-align:center}
+.intro{margin-bottom:1.5rem}.intro h2{margin:.2rem 0 .55rem;font-size:2.35rem;line-height:1.08;letter-spacing:0}.intro p{max-width:56rem;color:#55555e;font-size:1.02rem;line-height:1.65}.doc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:1rem 0 1.25rem}.doc-card{padding:1rem;border:1px solid rgba(20,20,24,.08);border-radius:8px;background:rgba(255,255,255,.72)}.doc-card h3{margin:0 0 .55rem;font-size:1.02rem}.doc-card p,.doc-card li{color:#5f5f68;line-height:1.58}.flow{display:grid;gap:.65rem;margin-top:.75rem}.flow-step{display:grid;grid-template-columns:2.2rem 1fr;gap:.7rem;align-items:start}.step-no{display:grid;place-items:center;width:2.2rem;height:2.2rem;border-radius:999px;background:#fa2d48;color:white;font-weight:900}.guide-box{padding:1rem;border-radius:8px;background:rgba(250,45,72,.06);border:1px dashed rgba(250,45,72,.32)}.guide-box code{background:rgba(23,23,26,.08);padding:.12rem .3rem;border-radius:4px}
 div[data-testid="stFileUploaderDropzone"]{border:0;border-radius:8px;background:rgba(255,255,255,.58)}div[data-testid="stTextInput"] input,div[data-testid="stButton"] button{border-radius:8px}div[data-testid="stButton"] button{min-height:2.8rem;font-weight:850}
-@media(max-width:900px){.block-container{padding:1.25rem 1rem 2rem}.hero{margin-bottom:1rem}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.grid{grid-template-columns:1fr}}
+@media(max-width:900px){.block-container{padding:1.25rem 1rem 2rem}.hero{margin-bottom:1rem}.grid,.doc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.grid,.doc-grid{grid-template-columns:1fr}}
 </style>
 """
 
 
 def main():
     st.markdown(CSS, unsafe_allow_html=True)
+    render_intro()
+    overview_tab, guide_tab, logic_tab, demo_tab = st.tabs(["Overview", "Apple Music TXT 가이드", "Recommendation Logic", "Demo"])
+
+    with overview_tab:
+        render_overview()
+    with guide_tab:
+        render_export_guide()
+    with logic_tab:
+        render_logic()
+    with demo_tab:
+        render_demo()
+
+
+def render_intro():
+    st.markdown(
+        """
+<div class="intro">
+  <p class="eyebrow">Apple Music discovery</p>
+  <h2>Unheard는 아직 듣지 않은 음악을 취향 기반으로 발견하는 추천 서비스입니다.</h2>
+  <p>Apple Music 플레이리스트 파일을 업로드하면 이미 들었던 곡은 제외하고, 장르·아티스트·앨범·연도·분위기 키워드가 가까운 후보곡 8개를 추천합니다.</p>
+</div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def render_overview():
+    st.markdown(
+        """
+<div class="doc-grid">
+  <section class="doc-card"><h3>Problem</h3><p>사용자는 매번 익숙한 곡만 반복해서 듣고, 새로운 음악을 찾기 위해 검색·플레이리스트 탐색에 시간을 많이 씁니다.</p></section>
+  <section class="doc-card"><h3>Solution</h3><p>내가 이미 들은 곡 목록을 기준으로 후보곡을 필터링하고, 취향과 가까운 곡만 골라 Apple Music으로 바로 연결합니다.</p></section>
+  <section class="doc-card"><h3>MVP Scope</h3><p>초기 기획은 AI 기반 개인화 추천이었지만 Apple Music API 접근, Gemini API 사용량·비용 제약 때문에 현재 MVP는 데이터셋 기반 추천으로 구현했습니다.</p></section>
+</div>
+<div class="doc-card">
+  <h3>Core Flow</h3>
+  <div class="flow">
+    <div class="flow-step"><span class="step-no">1</span><div>Apple Music에서 플레이리스트를 txt/csv로 내보냅니다.</div></div>
+    <div class="flow-step"><span class="step-no">2</span><div>Unheard에 파일을 업로드하고 오늘의 분위기를 입력합니다.</div></div>
+    <div class="flow-step"><span class="step-no">3</span><div>이미 들은 곡을 제외한 뒤 취향 유사도가 높은 8곡을 추천합니다.</div></div>
+    <div class="flow-step"><span class="step-no">4</span><div>Apple Music 앱 또는 웹 링크로 곡을 바로 엽니다.</div></div>
+  </div>
+</div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def render_export_guide():
+    st.markdown(
+        """
+<div class="guide-box">
+  <h3>Apple Music 플레이리스트 txt 파일 만들기</h3>
+  <p>Mac의 Music 앱에서 가장 쉽게 만들 수 있습니다. iPhone 앱만으로는 txt export가 제한적이라 Mac 사용을 권장합니다.</p>
+  <div class="flow">
+    <div class="flow-step"><span class="step-no">1</span><div>Mac에서 <b>Music</b> 앱을 엽니다.</div></div>
+    <div class="flow-step"><span class="step-no">2</span><div>왼쪽 사이드바에서 내보낼 플레이리스트를 선택합니다.</div></div>
+    <div class="flow-step"><span class="step-no">3</span><div>상단 메뉴에서 <code>파일</code> → <code>보관함</code> → <code>플레이리스트 내보내기...</code>를 선택합니다.</div></div>
+    <div class="flow-step"><span class="step-no">4</span><div>파일 형식을 <code>일반 텍스트</code> 또는 <code>텍스트</code>로 저장합니다. 파일 확장자는 보통 <code>.txt</code>입니다.</div></div>
+    <div class="flow-step"><span class="step-no">5</span><div>저장한 txt/csv 파일을 Demo 탭의 업로드 영역에 넣습니다.</div></div>
+  </div>
+</div>
+<div class="doc-grid">
+  <section class="doc-card"><h3>지원 형식</h3><p>Apple Music txt, CSV, 또는 <code>곡명 - 아티스트</code> 형식의 간단한 텍스트를 지원합니다.</p></section>
+  <section class="doc-card"><h3>필요 컬럼</h3><p>가능하면 곡명과 아티스트 컬럼이 있어야 합니다. 장르, 앨범, 연도가 있으면 추천 품질이 더 좋아집니다.</p></section>
+  <section class="doc-card"><h3>주의</h3><p>업로드 파일은 추천 계산에만 사용됩니다. 현재 버전은 로그인이나 개인 Apple Music 계정 연결을 사용하지 않습니다.</p></section>
+</div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def render_logic():
+    st.markdown(
+        """
+<div class="doc-grid">
+  <section class="doc-card"><h3>1. Listen History Filter</h3><p>업로드한 플레이리스트에서 <b>곡명 + 아티스트</b> 키를 만들고, 후보 데이터셋에서 이미 들은 곡을 제거합니다.</p></section>
+  <section class="doc-card"><h3>2. Taste Profile</h3><p>장르, 아티스트, 앨범, 연도, 입력한 분위기 키워드를 토큰화해 사용자의 취향 프로필을 만듭니다.</p></section>
+  <section class="doc-card"><h3>3. Ranking</h3><p>프로필과 후보곡의 겹치는 신호를 점수화하고, 같은 아티스트/앨범이 과하게 반복되지 않도록 8곡을 섞어 선택합니다.</p></section>
+</div>
+<div class="doc-grid"><section class="doc-card"><h3>Current Limitation</h3><p>현재 버전은 AI 모델 없이 데이터셋 기반 유사도와 iTunes Search를 사용합니다. Apple Music API, Gemini API의 접근·사용량·비용 제약 때문에 빠르게 검증 가능한 MVP 형태로 범위를 줄였습니다.</p></section><section class="doc-card"><h3>Original AI Plan</h3><p>정식 버전에서는 플레이리스트 취향 요약, 사진/감정 분석, 후보곡 설명 비교를 LLM·멀티모달 모델로 처리해 더 정교한 추천 랭킹을 만들 계획입니다.</p></section><section class="doc-card"><h3>Future Service</h3><p>향후 Apple Music 정식 연동, 개인 청취 로그, 좋아요·스킵 신호, 사용자 피드백을 반영해 실제 개인화 음악 발견 서비스로 확장합니다.</p></section></div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def render_demo():
     left, right = st.columns([0.32, 0.68], gap="large")
 
     with left:
